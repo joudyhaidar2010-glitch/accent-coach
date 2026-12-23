@@ -32,7 +32,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
   <div class="grid">
     <section class="card">
       <div class="row"><h3>🎙️ تمرين النطق</h3><span class="pill" id="level">مبتدئ</span></div>
-      <label class="label" for="accent">اللهجة المستهدفة</label>
+      <label class="label" for="levelSelect">مستوى التدريب</label>
+      <select id="levelSelect"><option value="A1">A1 · مبتدئ جداً</option><option value="A2">A2 · مبتدئ</option><option value="B1">B1 · متوسط</option><option value="B2">B2 · فوق المتوسط</option><option value="C1">C1 · متقدم</option><option value="C2">C2 · إتقان</option></select>
+      <label class="label" for="accent" style="margin-top:12px">اللهجة المستهدفة</label>
       <select id="accent"><option value="en-US">🇺🇸 الإنجليزية الأمريكية</option><option value="en-GB">🇬🇧 الإنجليزية البريطانية</option></select>
       <label class="label" for="sentence" style="margin-top:15px">الجملة التي ستتدربين عليها</label>
       <div class="target" id="target">I would like to improve my English pronunciation.</div>
@@ -55,7 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
       <div class="side-stat"><div class="stat"><strong id="attempts">0</strong><span>المحاولات</span></div><div class="stat"><strong id="average">—</strong><span>متوسط التطابق</span></div></div>
       <h3 style="margin-top:22px">كيف تتدربين؟</h3>
       <ol class="steps"><li>اختاري اللهجة التي تريدين التدريب عليها.</li><li>استمعي إلى نطق الجملة.</li><li>اضغطي التسجيل واقرئي الجملة بوضوح.</li><li>راجعي الكلمات التي لم يتعرف عليها المتصفح.</li><li>أعيدي المحاولة بهدوء.</li></ol>
-      <div class="notice">ملاحظة مهمة: هذه النسخة تقيس تطابق الكلمات التي يتعرف عليها المتصفح، ولا تستطيع بعدُ الحكم بدقة على اللكنة أو مخارج الحروف. سنضيف تحليلاً صوتياً أدق في مرحلة لاحقة.</div>
+      <div class="notice">هذه النسخة تحسّن مطابقة الكلمات وترتيبها، لكنها لا تدّعي قياس اللكنة أو مخارج الحروف. تحليل النطق بالذكاء الاصطناعي سيكون مرحلة مستقلة لاحقاً بعد اختيار محرك مجاني مناسب.</div>
     </aside>
   </div>
   <footer>Accent Coach · تعلّمي خطوة بخطوة</footer>
@@ -63,98 +65,31 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const sentences=[
-"I would like to improve my English pronunciation.",
-"Could you please speak a little more slowly?",
-"I have been learning English for a few months.",
-"Although it was raining, we decided to go outside.",
-"Thank you for helping me practice every day."
-];
-let sentenceIndex=0,recognition=null,attempts=0,total=0;
+const banks={
+ A1:["Hello, my name is Judy.","I live in a small town.","I like reading books.","This is my favorite color.","I study English every day.","Can you help me, please?"],
+ A2:["I usually wake up early in the morning.","Yesterday, I visited my friend.","Could you tell me where the station is?","I would like a cup of tea, please.","There are many interesting places to visit.","I am going to practice speaking tonight."],
+ B1:["I have been learning English for several months.","Although it was raining, we decided to go outside.","I find it easier to learn when I practice every day.","If I had more free time, I would read more novels.","The most important thing is to keep making progress."],
+ B2:["Despite the unexpected delay, we managed to finish the project on time.","One of the main reasons I enjoy learning languages is cultural exchange.","I would appreciate it if you could explain that point in more detail.","Technology has changed the way people communicate with one another."],
+ C1:["What I find particularly fascinating is how pronunciation influences the way a message is perceived.","Had I known about the opportunity earlier, I would certainly have applied.","The proposal raises several important questions that deserve careful consideration."],
+ C2:["Notwithstanding the apparent simplicity of the proposal, its implications are considerably more far-reaching.","The extent to which context shapes our interpretation of language is often underestimated.","Were the circumstances different, the outcome might have been substantially less predictable."]
+};
+let level='A1',sentenceIndex=0,recognition=null,attempts=0,total=0;
+const $=id=>document.getElementById(id);
 const normalize=s=>s.toLowerCase().replace(/[^a-z'\s]/g,' ').replace(/\s+/g,' ').trim();
+function currentBank(){return banks[level]}
 function setStatus(t){$('status').textContent=t}
-function speak(){
- if(!('speechSynthesis' in window)){setStatus('ميزة النطق الصوتي غير متاحة في هذا المتصفح.');return}
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance($('target').textContent);
- u.lang=$('accent').value;u.rate=.82;speechSynthesis.speak(u);
-}
-function evaluate(){
- const target=normalize($('target').textContent).split(' ').filter(Boolean);
- const said=normalize($('transcript').value).split(' ').filter(Boolean);
- if(!said.length){setStatus('لم يصلنا نص بعد. سجّلي محاولة أو اكتبي ما نطقتِه.');return}
- let matched=0;const used=new Array(said.length).fill(false);
- const html=target.map(w=>{let i=said.findIndex((x,j)=>!used[j]&&x===w);if(i>=0){used[i]=true;matched++;return `<span class="word ok">${w} ✓</span>`}return `<span class="word miss">${w} ·</span>`}).join('');
- const score=Math.round(matched/Math.max(target.length,1)*100);
- $('score').textContent=score;$('words').innerHTML=html;
- $('resultTitle').textContent=score>=90?'عمل رائع!':score>=65?'بداية جيدة، تابعي التدريب':'لنجرّب مرة أخرى';
- $('resultText').textContent=`تعرّف النظام على ${matched} من ${target.length} كلمات في الجملة. هذه درجة تطابق الكلمات وليست درجة للّكنة.`;
- $('result').style.display='block';attempts++;total+=score;$('attempts').textContent=attempts;$('average').textContent=Math.round(total/attempts)+'%';
- setStatus('اكتملت المقارنة. الكلمات المظللة بالوردي لم تظهر في النص الملتقط.');
-}
-function startRecording(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){setStatus('التعرف الصوتي غير مدعوم هنا. افتحي التطبيق في Google Chrome محدّث.');return}
- if(recognition){try{recognition.onend=null;recognition.stop()}catch(e){}}
- recognition=new SR();
- recognition.lang=$('accent').value;
- recognition.interimResults=true;
- recognition.continuous=false;
- recognition.maxAlternatives=1;
-
- let finalTranscript='';
- let hadError=false;
- $('transcript').value='';
- $('result').style.display='none';
- $('record').disabled=true;
- setStatus('أستمع إليك الآن... اقرئي الجملة، ثم انتظري قليلاً.');
-
- recognition.onstart=()=>setStatus('الميكروفون يستمع الآن. تحدثي بوضوح.');
- recognition.onaudioend=()=>setStatus('وصل الصوت. جارٍ إنهاء التعرّف على الكلام...');
- recognition.onresult=e=>{
-   let interimTranscript='';
-   for(let i=e.resultIndex;i<e.results.length;i++){
-     const piece=e.results[i][0].transcript.trim();
-     if(e.results[i].isFinal){
-       if(piece) finalTranscript+=(finalTranscript?' ':'')+piece;
-     }else if(piece){
-       interimTranscript+=(interimTranscript?' ':'')+piece;
-     }
-   }
-   // اعرضي النص النهائي مرة واحدة، وأضيفي إليه المعاينة المؤقتة دون تكرار النتائج السابقة.
-   $('transcript').value=[finalTranscript,interimTranscript].filter(Boolean).join(' ').trim();
- };
- recognition.onerror=e=>{
-   hadError=true;
-   const messages={
-     'no-speech':'لم يكتشف المتصفح كلاماً. تأكدي من اختيار الميكروفون الصحيح وقرّبي صوتك منه.',
-     'audio-capture':'لم يتمكن المتصفح من الوصول إلى الميكروفون.',
-     'not-allowed':'إذن استخدام الميكروفون مرفوض لهذا الموقع.',
-     'network':'تعذّر الاتصال بخدمة التعرّف على الكلام. تحققي من الإنترنت وحاولي مجدداً.',
-     'service-not-allowed':'المتصفح أو إعداداته لا تسمح باستخدام خدمة التعرّف الصوتي.'
-   };
-   setStatus(messages[e.error]||('حدث خطأ أثناء التعرّف الصوتي: '+e.error));
- };
- recognition.onend=()=>{
-   $('record').disabled=false;
-   $('transcript').value=finalTranscript.trim();
-   if(finalTranscript.trim()){
-     setStatus('تم التقاط كلامك. جارٍ مقارنة الكلمات...');
-     evaluate();
-   }else if(!hadError){
-     setStatus('انتهى الاستماع، لكن خدمة التعرّف لم تُرجع نصاً. جرّبي مرة أخرى وتحققي من اختيار الميكروفون.');
-   }
- };
- try{recognition.start()}catch(e){
-   $('record').disabled=false;
-   setStatus('لم نتمكن من بدء التسجيل: '+(e.message||'أعيدي المحاولة بعد لحظة.'));
- }
-}
+function updateLevel(){level=$('levelSelect').value;sentenceIndex=0;$('level').textContent=level;$('target').textContent=currentBank()[0];$('transcript').value='';$('result').style.display='none';setStatus('تم اختيار '+level+'. ابدئي بالجملة الأولى في هذا المستوى.');}
+function speak(){if(!('speechSynthesis'in window)){setStatus('ميزة النطق الصوتي غير متاحة في هذا المتصفح.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('target').textContent);u.lang=$('accent').value;u.rate=.82;speechSynthesis.speak(u)}
+// Longest common subsequence: الكلمات خارج ترتيبها لا تُحتسب صحيحة.
+function orderedMatches(a,b){const dp=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);return dp}
+function evaluate(){const target=normalize($('target').textContent).split(' ').filter(Boolean),said=normalize($('transcript').value).split(' ').filter(Boolean);if(!said.length){setStatus('لم يصلنا نص بعد. سجّلي محاولة أولاً.');return}const dp=orderedMatches(target,said);let i=target.length,j=said.length,matched=new Set();while(i&&j){if(target[i-1]===said[j-1]){matched.add(i-1);i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}const html=target.map((w,k)=>matched.has(k)?`<span class="word ok">${w} ✓</span>`:`<span class="word miss">${w} ·</span>`).join('');const score=Math.round(matched.size/Math.max(target.length,1)*100);$('score').textContent=score;$('words').innerHTML=html;$('resultTitle').textContent=score>=90?'عمل رائع!':score>=65?'بداية جيدة، تابعي التدريب':'لنجرّب مرة أخرى';$('resultText').textContent=`تطابق ${matched.size} من ${target.length} كلمات مع مراعاة ترتيبها. الكلمات الصحيحة في موضعها فقط تُحتسب. هذه درجة تطابق النص وليست درجة للّكنة.`;$('result').style.display='block';attempts++;total+=score;$('attempts').textContent=attempts;$('average').textContent=Math.round(total/attempts)+'%';setStatus('اكتملت المقارنة مع مراعاة ترتيب الكلمات.');}
+function startRecording(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setStatus('التعرف الصوتي غير مدعوم هنا. افتحي التطبيق في Google Chrome محدّث.');return}if(recognition){try{recognition.onend=null;recognition.stop()}catch(e){}}recognition=new SR();recognition.lang=$('accent').value;recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=1;let finalTranscript='',hadError=false;$('transcript').value='';$('result').style.display='none';$('record').disabled=true;setStatus('أستمع إليك الآن... اقرئي الجملة ثم انتظري قليلاً.');recognition.onstart=()=>setStatus('الميكروفون يستمع الآن. تحدثي بوضوح.');recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const piece=e.results[i][0].transcript.trim();if(e.results[i].isFinal){if(piece)finalTranscript+=(finalTranscript?' ':'')+piece}else if(piece)interim+=(interim?' ':'')+piece}$('transcript').value=[finalTranscript,interim].filter(Boolean).join(' ').trim()};recognition.onerror=e=>{hadError=true;const messages={'no-speech':'لم يكتشف المتصفح كلاماً. تحققي من الميكروفون وحاولي مجدداً.','audio-capture':'لم يتمكن المتصفح من الوصول إلى الميكروفون.','not-allowed':'إذن استخدام الميكروفون مرفوض لهذا الموقع.','network':'تعذّر الاتصال بخدمة التعرّف على الكلام.','service-not-allowed':'المتصفح لا يسمح بخدمة التعرّف الصوتي.'};setStatus(messages[e.error]||('حدث خطأ: '+e.error))};recognition.onend=()=>{$('record').disabled=false;$('transcript').value=finalTranscript.trim();if(finalTranscript.trim()){setStatus('تم التقاط كلامك. جارٍ مقارنة الكلمات...');evaluate()}else if(!hadError)setStatus('انتهى الاستماع دون نص. جرّبي مرة أخرى.')};try{recognition.start()}catch(e){$('record').disabled=false;setStatus('لم نتمكن من بدء التسجيل: '+(e.message||'أعيدي المحاولة.'))}}
 $('listen').addEventListener('click',speak);
 $('record').addEventListener('click',startRecording);
 $('check').addEventListener('click',evaluate);
-$('next').addEventListener('click',()=>{sentenceIndex=(sentenceIndex+1)%sentences.length;$('target').textContent=sentences[sentenceIndex];$('transcript').value='';$('result').style.display='none';setStatus('جملة جديدة جاهزة. استمعي إليها ثم سجّلي محاولتك.')});
+$('next').addEventListener('click',()=>{sentenceIndex=(sentenceIndex+1)%currentBank().length;$('target').textContent=currentBank()[sentenceIndex];$('transcript').value='';$('result').style.display='none';setStatus('جملة جديدة جاهزة. استمعي إليها ثم سجّلي محاولتك.')});
 $('accent').addEventListener('change',()=>setStatus('تم تغيير اللهجة المستهدفة. استمعي مجدداً إلى الجملة.'));
+$('levelSelect').addEventListener('change',updateLevel);
 })();
 </script>
 </body>
