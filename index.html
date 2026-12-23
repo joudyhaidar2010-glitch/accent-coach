@@ -94,14 +94,61 @@ function evaluate(){
 }
 function startRecording(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){setStatus('التعرف الصوتي غير مدعوم هنا. جرّبي Google Chrome، أو اكتبي النص المسموع في المربع أدناه.');return}
- if(recognition){try{recognition.stop()}catch(e){}}
- recognition=new SR();recognition.lang=$('accent').value;recognition.interimResults=true;recognition.continuous=false;
- $('record').disabled=true;setStatus('أستمع إليك الآن... تحدثي بوضوح.');
- recognition.onresult=e=>{let text='';for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+' ';$('transcript').value=text.trim()};
- recognition.onerror=e=>setStatus('تعذّر إكمال التسجيل: '+e.error+'. تحققي من إذن الميكروفون والاتصال.');
- recognition.onend=()=>{$('record').disabled=false;if($('transcript').value.trim()){setStatus('انتهى التسجيل. اضغطي «قيّمي المحاولة» لمراجعة الكلمات.');evaluate()}else setStatus('لم نلتقط كلاماً. حاولي مجدداً أو اكتبي النص يدوياً.')};
- try{recognition.start()}catch(e){$('record').disabled=false;setStatus('لم نتمكن من بدء التسجيل. أعيدي المحاولة.')}
+ if(!SR){setStatus('التعرف الصوتي غير مدعوم هنا. افتحي التطبيق في Google Chrome محدّث.');return}
+ if(recognition){try{recognition.onend=null;recognition.stop()}catch(e){}}
+ recognition=new SR();
+ recognition.lang=$('accent').value;
+ recognition.interimResults=true;
+ recognition.continuous=false;
+ recognition.maxAlternatives=1;
+
+ let finalTranscript='';
+ let hadError=false;
+ $('transcript').value='';
+ $('result').style.display='none';
+ $('record').disabled=true;
+ setStatus('أستمع إليك الآن... اقرئي الجملة، ثم انتظري قليلاً.');
+
+ recognition.onstart=()=>setStatus('الميكروفون يستمع الآن. تحدثي بوضوح.');
+ recognition.onaudioend=()=>setStatus('وصل الصوت. جارٍ إنهاء التعرّف على الكلام...');
+ recognition.onresult=e=>{
+   let interimTranscript='';
+   for(let i=e.resultIndex;i<e.results.length;i++){
+     const piece=e.results[i][0].transcript.trim();
+     if(e.results[i].isFinal){
+       if(piece) finalTranscript+=(finalTranscript?' ':'')+piece;
+     }else if(piece){
+       interimTranscript+=(interimTranscript?' ':'')+piece;
+     }
+   }
+   // اعرضي النص النهائي مرة واحدة، وأضيفي إليه المعاينة المؤقتة دون تكرار النتائج السابقة.
+   $('transcript').value=[finalTranscript,interimTranscript].filter(Boolean).join(' ').trim();
+ };
+ recognition.onerror=e=>{
+   hadError=true;
+   const messages={
+     'no-speech':'لم يكتشف المتصفح كلاماً. تأكدي من اختيار الميكروفون الصحيح وقرّبي صوتك منه.',
+     'audio-capture':'لم يتمكن المتصفح من الوصول إلى الميكروفون.',
+     'not-allowed':'إذن استخدام الميكروفون مرفوض لهذا الموقع.',
+     'network':'تعذّر الاتصال بخدمة التعرّف على الكلام. تحققي من الإنترنت وحاولي مجدداً.',
+     'service-not-allowed':'المتصفح أو إعداداته لا تسمح باستخدام خدمة التعرّف الصوتي.'
+   };
+   setStatus(messages[e.error]||('حدث خطأ أثناء التعرّف الصوتي: '+e.error));
+ };
+ recognition.onend=()=>{
+   $('record').disabled=false;
+   $('transcript').value=finalTranscript.trim();
+   if(finalTranscript.trim()){
+     setStatus('تم التقاط كلامك. جارٍ مقارنة الكلمات...');
+     evaluate();
+   }else if(!hadError){
+     setStatus('انتهى الاستماع، لكن خدمة التعرّف لم تُرجع نصاً. جرّبي مرة أخرى وتحققي من اختيار الميكروفون.');
+   }
+ };
+ try{recognition.start()}catch(e){
+   $('record').disabled=false;
+   setStatus('لم نتمكن من بدء التسجيل: '+(e.message||'أعيدي المحاولة بعد لحظة.'));
+ }
 }
 $('listen').addEventListener('click',speak);
 $('record').addEventListener('click',startRecording);
