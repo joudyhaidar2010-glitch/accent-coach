@@ -31,7 +31,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
   </section>
   <div class="grid">
     <section class="card">
-      <div class="row"><h3>🎙️ تمرين النطق</h3><span class="pill" id="level">مبتدئ</span></div>
+      <div class="row"><h3>🎙️ تمرين النطق</h3><span class="pill" id="level">A1 · مبتدئ جداً</span></div>
       <label class="label" for="levelSelect">مستوى التدريب</label>
       <select id="levelSelect"><option value="A1">A1 · مبتدئ جداً</option><option value="A2">A2 · مبتدئ</option><option value="B1">B1 · متوسط</option><option value="B2">B2 · فوق المتوسط</option><option value="C1">C1 · متقدم</option><option value="C2">C2 · إتقان</option></select>
       <label class="label" for="accent" style="margin-top:12px">اللهجة المستهدفة</label>
@@ -74,11 +74,10 @@ const banks={
  C2:["Notwithstanding the apparent simplicity of the proposal, its implications are considerably more far-reaching.","The extent to which context shapes our interpretation of language is often underestimated.","Were the circumstances different, the outcome might have been substantially less predictable."]
 };
 let level='A1',sentenceIndex=0,recognition=null,attempts=0,total=0;
-const $=id=>document.getElementById(id);
 const normalize=s=>s.toLowerCase().replace(/[^a-z'\s]/g,' ').replace(/\s+/g,' ').trim();
 function currentBank(){return banks[level]}
 function setStatus(t){$('status').textContent=t}
-function updateLevel(){level=$('levelSelect').value;sentenceIndex=0;$('level').textContent=level;$('target').textContent=currentBank()[0];$('transcript').value='';$('result').style.display='none';setStatus('تم اختيار '+level+'. ابدئي بالجملة الأولى في هذا المستوى.');}
+function updateLevel(){level=$('levelSelect').value;sentenceIndex=0;$('level').textContent=$('levelSelect').selectedOptions[0].text;$('target').textContent=currentBank()[0];$('transcript').value='';$('result').style.display='none';setStatus('تم اختيار '+level+'. ابدئي بالجملة الأولى في هذا المستوى.');}
 function speak(){if(!('speechSynthesis'in window)){setStatus('ميزة النطق الصوتي غير متاحة في هذا المتصفح.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('target').textContent);u.lang=$('accent').value;u.rate=.82;speechSynthesis.speak(u)}
 // Longest common subsequence: الكلمات خارج ترتيبها لا تُحتسب صحيحة.
 function orderedMatches(a,b){const dp=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);return dp}
