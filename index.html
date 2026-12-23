@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Accent Coach</title>
+<style>
+:root{--bg:#101827;--panel:#182437;--panel2:#202f45;--text:#f4f7fb;--muted:#a9b6c8;--accent:#75d6c2;--accent2:#a9a0ff;--line:#304158;--bad:#ff9b9b;--good:#83dfb2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#243b50 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+main{max-width:900px;margin:auto;padding:26px 18px 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#10202b;font-size:23px;font-weight:900}.brand h1{font-size:20px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);padding:7px 12px;border-radius:30px;color:var(--muted);font-size:12px}
+.hero{background:linear-gradient(135deg,#1c3044,#1b2940);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:18px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.4px}.hero h2{font-size:clamp(23px,5vw,34px);line-height:1.25;margin:8px 0}.hero p{color:var(--muted);margin:0;max-width:650px}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}.card h3{margin:0 0 12px;font-size:17px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.label{font-size:13px;color:var(--muted);display:block;margin-bottom:7px}select,textarea{width:100%;background:#111d2c;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:15px}textarea{min-height:100px;resize:vertical;direction:ltr;text-align:left;margin-top:5px}.target{background:#111d2c;border:1px solid var(--line);border-radius:14px;padding:16px;direction:ltr;text-align:left;font-size:19px;margin:10px 0 14px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:13px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}.primary{background:var(--accent);color:#10252a}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);margin:12px 0 0}
+.status{margin-top:12px;padding:10px 12px;background:#111d2c;border-radius:12px;color:var(--muted);font-size:13px;min-height:42px}.result{margin-top:14px;display:none}.scoreline{display:flex;align-items:center;gap:14px}.score{width:72px;height:72px;border-radius:50%;border:5px solid var(--accent);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}.result p{margin:0;color:var(--muted);font-size:13px}.wordlist{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;direction:ltr;justify-content:flex-start}.word{padding:5px 9px;border-radius:9px;background:#26394d;font-size:13px}.word.miss{color:var(--bad);background:#472d3b}.word.ok{color:var(--good)}
+.side-stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#111d2c;border:1px solid var(--line);border-radius:14px;padding:13px}.stat strong{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}.steps{padding:0 18px 0 0;margin:12px 0;color:var(--muted);font-size:13px}.steps li{margin:8px 0}.notice{border-right:3px solid var(--accent2);padding:10px 12px;background:#222641;border-radius:10px;color:#d6d5ff;font-size:12px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding:20px}.top{align-items:flex-start}.pill{font-size:11px}}
+</style>
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <div class="brand"><div class="logo">A</div><div><h1>Accent Coach</h1><p>تدرّبي على نطق الإنجليزية بثقة</p></div></div>
+    <span class="pill">نسخة تجريبية · 01</span>
+  </header>
+  <section class="hero">
+    <div class="eyebrow">YOUR ENGLISH SPEAKING STUDIO</div>
+    <h2>كل جملة تنطقينها،<br>خطوة نحو طلاقة أكبر.</h2>
+    <p>اقرئي الجملة بصوت واضح، ثم قارني النص الذي التقطه المتصفح بالجملة الأصلية واكتشفي الكلمات التي تحتاج إلى تدريب.</p>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <div class="row"><h3>🎙️ تمرين النطق</h3><span class="pill" id="level">مبتدئ</span></div>
+      <label class="label" for="accent">اللهجة المستهدفة</label>
+      <select id="accent"><option value="en-US">🇺🇸 الإنجليزية الأمريكية</option><option value="en-GB">🇬🇧 الإنجليزية البريطانية</option></select>
+      <label class="label" for="sentence" style="margin-top:15px">الجملة التي ستتدربين عليها</label>
+      <div class="target" id="target">I would like to improve my English pronunciation.</div>
+      <div class="actions">
+        <button class="btn secondary" id="listen" type="button">🔊 استمعي للنطق</button>
+        <button class="btn primary" id="record" type="button">● ابدئي التسجيل</button>
+      </div>
+      <div class="status" id="status" aria-live="polite">اضغطي «ابدئي التسجيل» واسمحي للمتصفح باستخدام الميكروفون.</div>
+      <div class="result" id="result" aria-live="polite">
+        <div class="scoreline"><div class="score" id="score">—</div><div><strong id="resultTitle">نتيجتك</strong><p id="resultText">مقارنة مبدئية بين الكلمات المنطوقة والجملة المطلوبة.</p></div></div>
+        <div class="wordlist" id="words"></div>
+      </div>
+      <label class="label" for="transcript" style="margin-top:18px">النص الذي التقطه التعرف الصوتي (يمكنك تعديله)</label>
+      <textarea id="transcript" placeholder="سيظهر هنا ما فهمه المتصفح من كلامك..." spellcheck="false"></textarea>
+      <div class="actions" style="margin-top:10px"><button class="btn secondary" id="check" type="button">قيّمي المحاولة</button><button class="btn secondary" id="next" type="button">جملة أخرى ←</button></div>
+      <p class="hint">إذا لم يعمل التسجيل، تأكدي من فتح الصفحة عبر اتصال آمن HTTPS أو localhost، ومن السماح للميكروفون.</p>
+    </section>
+    <aside class="card">
+      <h3>📈 تقدّمك في هذه الجلسة</h3>
+      <div class="side-stat"><div class="stat"><strong id="attempts">0</strong><span>المحاولات</span></div><div class="stat"><strong id="average">—</strong><span>متوسط التطابق</span></div></div>
+      <h3 style="margin-top:22px">كيف تتدربين؟</h3>
+      <ol class="steps"><li>اختاري اللهجة التي تريدين التدريب عليها.</li><li>استمعي إلى نطق الجملة.</li><li>اضغطي التسجيل واقرئي الجملة بوضوح.</li><li>راجعي الكلمات التي لم يتعرف عليها المتصفح.</li><li>أعيدي المحاولة بهدوء.</li></ol>
+      <div class="notice">ملاحظة مهمة: هذه النسخة تقيس تطابق الكلمات التي يتعرف عليها المتصفح، ولا تستطيع بعدُ الحكم بدقة على اللكنة أو مخارج الحروف. سنضيف تحليلاً صوتياً أدق في مرحلة لاحقة.</div>
+    </aside>
+  </div>
+  <footer>Accent Coach · تعلّمي خطوة بخطوة</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const sentences=[
+"I would like to improve my English pronunciation.",
+"Could you please speak a little more slowly?",
+"I have been learning English for a few months.",
+"Although it was raining, we decided to go outside.",
+"Thank you for helping me practice every day."
+];
+let sentenceIndex=0,recognition=null,attempts=0,total=0;
+const normalize=s=>s.toLowerCase().replace(/[^a-z'\s]/g,' ').replace(/\s+/g,' ').trim();
+function setStatus(t){$('status').textContent=t}
+function speak(){
+ if(!('speechSynthesis' in window)){setStatus('ميزة النطق الصوتي غير متاحة في هذا المتصفح.');return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance($('target').textContent);
+ u.lang=$('accent').value;u.rate=.82;speechSynthesis.speak(u);
+}
+function evaluate(){
+ const target=normalize($('target').textContent).split(' ').filter(Boolean);
+ const said=normalize($('transcript').value).split(' ').filter(Boolean);
+ if(!said.length){setStatus('لم يصلنا نص بعد. سجّلي محاولة أو اكتبي ما نطقتِه.');return}
+ let matched=0;const used=new Array(said.length).fill(false);
+ const html=target.map(w=>{let i=said.findIndex((x,j)=>!used[j]&&x===w);if(i>=0){used[i]=true;matched++;return `<span class="word ok">${w} ✓</span>`}return `<span class="word miss">${w} ·</span>`}).join('');
+ const score=Math.round(matched/Math.max(target.length,1)*100);
+ $('score').textContent=score;$('words').innerHTML=html;
+ $('resultTitle').textContent=score>=90?'عمل رائع!':score>=65?'بداية جيدة، تابعي التدريب':'لنجرّب مرة أخرى';
+ $('resultText').textContent=`تعرّف النظام على ${matched} من ${target.length} كلمات في الجملة. هذه درجة تطابق الكلمات وليست درجة للّكنة.`;
+ $('result').style.display='block';attempts++;total+=score;$('attempts').textContent=attempts;$('average').textContent=Math.round(total/attempts)+'%';
+ setStatus('اكتملت المقارنة. الكلمات المظللة بالوردي لم تظهر في النص الملتقط.');
+}
+function startRecording(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setStatus('التعرف الصوتي غير مدعوم هنا. جرّبي Google Chrome، أو اكتبي النص المسموع في المربع أدناه.');return}
+ if(recognition){try{recognition.stop()}catch(e){}}
+ recognition=new SR();recognition.lang=$('accent').value;recognition.interimResults=true;recognition.continuous=false;
+ $('record').disabled=true;setStatus('أستمع إليك الآن... تحدثي بوضوح.');
+ recognition.onresult=e=>{let text='';for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+' ';$('transcript').value=text.trim()};
+ recognition.onerror=e=>setStatus('تعذّر إكمال التسجيل: '+e.error+'. تحققي من إذن الميكروفون والاتصال.');
+ recognition.onend=()=>{$('record').disabled=false;if($('transcript').value.trim()){setStatus('انتهى التسجيل. اضغطي «قيّمي المحاولة» لمراجعة الكلمات.');evaluate()}else setStatus('لم نلتقط كلاماً. حاولي مجدداً أو اكتبي النص يدوياً.')};
+ try{recognition.start()}catch(e){$('record').disabled=false;setStatus('لم نتمكن من بدء التسجيل. أعيدي المحاولة.')}
+}
+$('listen').addEventListener('click',speak);
+$('record').addEventListener('click',startRecording);
+$('check').addEventListener('click',evaluate);
+$('next').addEventListener('click',()=>{sentenceIndex=(sentenceIndex+1)%sentences.length;$('target').textContent=sentences[sentenceIndex];$('transcript').value='';$('result').style.display='none';setStatus('جملة جديدة جاهزة. استمعي إليها ثم سجّلي محاولتك.')});
+$('accent').addEventListener('change',()=>setStatus('تم تغيير اللهجة المستهدفة. استمعي مجدداً إلى الجملة.'));
+})();
+</script>
+</body>
+</html>
